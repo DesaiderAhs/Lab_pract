@@ -5,9 +5,12 @@ import type { Game, GameStatus } from '../types/game'
 
 type GamesPageProps = {
   games: Game[]
+  loading: boolean
+  error: string
+  onRetry: () => void
 }
 
-export function GamesPage({ games }: GamesPageProps) {
+export function GamesPage({ games, loading, error, onRetry }: GamesPageProps) {
   const [status, setStatus] = useState<GameStatus | 'all'>('all')
 
   const visibleGames = games.filter(
@@ -45,8 +48,17 @@ export function GamesPage({ games }: GamesPageProps) {
         )}
       </div>
 
-      {games.length === 0 ? (
-        <p>Игр пока нет. Добавьте первую игру!</p>
+      {loading ? (
+        <p>Загружаем вашу коллекцию игр из базы данных...</p>
+      ) : error ? (
+        <div className="network-error-box">
+          <p role="alert">{error}</p>
+          <button type="button" className="button-retry" onClick={onRetry}>
+            Повторить загрузку
+          </button>
+        </div>
+      ) : games.length === 0 ? (
+        <p>В вашей коллекции пока нет игр. Нажмите «Добавить игру», чтобы создать первую запись!</p>
       ) : visibleGames.length === 0 ? (
         <p>Нет игр с выбранным статусом.</p>
       ) : (

@@ -1,16 +1,32 @@
 import { NavLink, Outlet } from 'react-router'
 
-export function AppLayout() {
+type AppLayoutProps = {
+  userEmail: string | null
+  onSignOut: () => Promise<void>
+}
+
+export function AppLayout({ userEmail, onSignOut }: AppLayoutProps) {
   return (
     <div className="app">
-      <div className="session-notice">
-        Режим сеанса: изменения сохраняются только в памяти текущей вкладки.
-      </div>
       <header className="app-header">
         <p className="app-title">Каталог игр</p>
         <nav aria-label="Основная навигация">
-          <NavLink to="/games" end>Все игры</NavLink>
-          <NavLink to="/games/new">Добавить игру</NavLink>
+          {userEmail ? (
+            <>
+              <NavLink to="/games" end>Все игры</NavLink>
+              <NavLink to="/games/new">Добавить игру</NavLink>
+              <span className="user-badge">{userEmail}</span>
+              <button
+                type="button"
+                className="button-reset"
+                onClick={() => void onSignOut()}
+              >
+                Выйти
+              </button>
+            </>
+          ) : (
+            <NavLink to="/login">Вход / Регистрация</NavLink>
+          )}
         </nav>
       </header>
       <main>

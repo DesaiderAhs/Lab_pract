@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import type { Game } from '../types/game'
 
 type GameDetailsPageProps = {
   games: Game[]
-  onDelete: (id: string) => void
+  loading: boolean
+  onDelete: (id: string) => Promise<void>
 }
 
 const statusLabels: Record<string, string> = {
@@ -12,16 +14,23 @@ const statusLabels: Record<string, string> = {
   completed: 'Пройдено',
 }
 
-export function GameDetailsPage({ games, onDelete }: GameDetailsPageProps) {
+export function GameDetailsPage({ games, loading, onDelete }: GameDetailsPageProps) {
   const { id } = useParams()
   const navigate = useNavigate()
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
+
+  if (loading) {
+    return <p>Загрузка карточки игры...</p>
+  }
+
   const game = games.find((item) => item.id === id)
 
   if (!game) {
     return (
       <section className="error-block">
         <h1>Игра не найдена</h1>
-        <p>Запись с идентификатором «{id}» отсутствует в каталоге.</p>
+        <p>Запись с идентификатором «{id}» отсутствует в вашем каталоге.</p>
         <Link to="/games">Вернуться к списку игр</Link>
       </section>
     )
@@ -39,6 +48,8 @@ export function GameDetailsPage({ games, onDelete }: GameDetailsPageProps) {
         <p><strong>Личная оценка:</strong> {game.rating} / 10</p>
       </div>
 
+      {deleteError && <p className="form-error" role="alert">{deleteError}</p>}
+
       <div className="details-actions">
         <Link to={`/games/${game.id}/edit`} className="button-link">
           Редактировать
@@ -46,14 +57,21 @@ export function GameDetailsPage({ games, onDelete }: GameDetailsPageProps) {
         <button
           type="button"
           className="button-danger"
-          onClick={() => {
-            if (window.confirm(`Удалить игру «${game.title}»?`)) {
-              onDelete(game.id)
+          disabled={deleting}
+          onClick={async () => {
+            if (!window.confirm(`Удалить игру «${game.title}»?`)) return
+            setDeleting(true)
+            setDeleteError('')
+            try {
+              await onDelete(game.id)
               navigate('/games', { replace: true })
+            } catch (err: unknown) {
+              setDeleteError(err instanceof Error ? err.message : 'Ошибка удаления.')
+              setDeleting(false)
             }
           }}
         >
-          Удалить
+          {deleting ? 'Удаление...' : 'Удалить'}
         </button>
         <Link to="/games" className="back-link">← Назад к списку</Link>
       </div>

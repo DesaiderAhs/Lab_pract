@@ -5,20 +5,21 @@ import type { GameDraft, GameStatus } from '../types/game'
 
 type GameFormProps = {
   initialValues: GameDraft
-  onSave: (draft: GameDraft) => void
+  onSave: (draft: GameDraft) => Promise<void> | void
   onCancel: () => void
 }
 
 export function GameForm(props: GameFormProps) {
   const [draft, setDraft] = useState(() => ({ ...props.initialValues }))
   const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
 
   const { load, retry } = usePlatforms()
   const platforms = load.status === 'success' ? load.data : []
   const selectedPlatformExists = platforms.some((p) => p.id === draft.platform)
-  const canSave = load.status === 'success' && selectedPlatformExists
+  const canSave = load.status === 'success' && selectedPlatformExists && !saving
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     if (!canSave) {
@@ -45,12 +46,19 @@ export function GameForm(props: GameFormProps) {
     }
 
     setError('')
-    props.onSave({
-      ...draft,
-      title,
-      genre,
-      rating,
-    })
+    setSaving(true)
+    try {
+      await props.onSave({
+        ...draft,
+        title,
+        genre,
+        rating,
+      })
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'Не удалось сохранить игру.')
+    } finally {
+      setSaving(false)
+    }
   }
 
   return (
@@ -168,9 +176,14 @@ export function GameForm(props: GameFormProps) {
 
       <div className="form-buttons">
         <button type="submit" className="button-link" disabled={!canSave}>
-          Сохранить
+          {saving ? 'Сохранение...' : 'Сохранить'}
         </button>
-        <button type="button" className="button-cancel" onClick={props.onCancel}>
+        <button
+          type="button"
+          className="button-cancel"
+          disabled={saving}
+          onClick={props.onCancel}
+        >
           Отмена
         </button>
       </div>
