@@ -140,6 +140,7 @@ export default function App() {
               <GameDetailsPage
                 games={games}
                 loading={gamesLoading}
+                userId={user.id}
                 onDelete={deleteGame}
               />
             ) : (

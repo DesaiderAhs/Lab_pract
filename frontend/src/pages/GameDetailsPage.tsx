@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
+import { GameNotesSection } from '../components/GameNotesSection'
 import type { Game } from '../types/game'
 
 type GameDetailsPageProps = {
   games: Game[]
   loading: boolean
+  userId: string
   onDelete: (id: string) => Promise<void>
 }
 
@@ -14,7 +16,12 @@ const statusLabels: Record<string, string> = {
   completed: 'Пройдено',
 }
 
-export function GameDetailsPage({ games, loading, onDelete }: GameDetailsPageProps) {
+export function GameDetailsPage({
+  games,
+  loading,
+  userId,
+  onDelete,
+}: GameDetailsPageProps) {
   const { id } = useParams()
   const navigate = useNavigate()
   const [deleting, setDeleting] = useState(false)
@@ -59,7 +66,7 @@ export function GameDetailsPage({ games, loading, onDelete }: GameDetailsPagePro
           className="button-danger"
           disabled={deleting}
           onClick={async () => {
-            if (!window.confirm(`Удалить игру «${game.title}»?`)) return
+            if (!window.confirm(`Удалить игру «${game.title}» и все её заметки?`)) return
             setDeleting(true)
             setDeleteError('')
             try {
@@ -75,6 +82,8 @@ export function GameDetailsPage({ games, loading, onDelete }: GameDetailsPagePro
         </button>
         <Link to="/games" className="back-link">← Назад к списку</Link>
       </div>
+
+      <GameNotesSection gameId={game.id} userId={userId} />
     </section>
   )
 }
