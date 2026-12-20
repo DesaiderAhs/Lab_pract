@@ -3,6 +3,7 @@ import { Link } from 'react-router'
 import { GameCard } from '../components/GameCard'
 import { usePlatforms } from '../hooks/usePlatforms'
 import type { Game, GameStatus } from '../types/game'
+import { GamesSummary } from '../components/GamesSummary'
 
 type GamesPageProps = {
   games: Game[]
@@ -34,6 +35,10 @@ export function GamesPage({ games, loading, error, onRetry }: GamesPageProps) {
     return matchesStatus && matchesPlatform && matchesSearch
   })
 
+  const summarySyncKey = games
+    .map((g) => `${g.id}:${g.status}:${g.rating}:${g.platform}`)
+    .join('|')
+  
   function resetFilters() {
     setSearch('')
     setStatus('all')
@@ -46,6 +51,8 @@ export function GamesPage({ games, loading, error, onRetry }: GamesPageProps) {
         <h1>Моя коллекция игр</h1>
         <Link to="/games/new" className="button-link">Добавить игру</Link>
       </div>
+
+      <GamesSummary syncKey={summarySyncKey}/>
 
       <div className="filter-bar">
         <div className="filter-group">
