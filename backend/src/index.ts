@@ -12,7 +12,7 @@ const app = express()
 
 app.use(
   cors({
-    origin: env.frontendOrigin,
+    origin: env.frontendOrigins,
     methods: ['GET', 'POST'],
     allowedHeaders: ['Authorization', 'Content-Type'],
   })

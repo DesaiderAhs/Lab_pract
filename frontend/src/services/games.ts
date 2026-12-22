@@ -72,7 +72,7 @@ async function readApiError(response: Response, fallback: string): Promise<strin
       return (body as Record<string, unknown>).error as string
     }
   } catch {
-    // Ответ не в формате JSON
+    
   }
   return `${fallback} (HTTP ${response.status})`
 }
