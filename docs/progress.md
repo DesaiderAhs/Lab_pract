@@ -76,3 +76,10 @@
 - В `backend/src/services/games.ts` и `backend/src/index.ts` реализован второй предметный маршрут `POST /api/games` с серверной валидацией полей, проверкой платформы в справочнике и возвратом `201 Created` (или `400` / `401`).
 - В `frontend/src/services/games.ts` и `frontend/src/App.tsx` создание новой игры переведено на `POST /api/games` с передачей `access_token` из текущей сессии Supabase.
 - Подтверждена полная связка React → Node → Supabase для двух предметных маршрутов (`GET /api/summary` и `POST /api/games`) и отклонение неавторизованных запросов со статусом `401`.
+
+## Лабораторная работа 10: Production-сборки и публикация
+- Обновлён `backend/src/config/env.ts` и `backend/src/index.ts` для поддержки списка разрешённых CORS-доменов (`FRONTEND_ORIGIN`) с нормализацией адресов.
+- Добавлен `frontend/vercel.json` с правилом `rewrites` на `/index.html` для корректной работы маршрутов SPA при перезагрузке страницы.
+- Проверены локальные production-сборки (`npm run build`, `npm start` для backend и `npm run preview` для frontend).
+- Backend опубликован на Render, frontend опубликован на Vercel, настроены переменные окружения и адреса авторизации Supabase (`Site URL` и `Redirect URLs`).
+- Проверена работа полного сценария по публичным HTTPS-адресам с другого устройства; ссылки добавлены в `README.md`.

@@ -1,32 +1,14 @@
-﻿# Каталог игр
+﻿# Каталог игр (Game Catalog)
 
-Учебный проект по веб-разработке.
+Учебное full-stack приложение для ведения личной коллекции игр: React + TypeScript (Vite), Node.js + TypeScript (Express) и Supabase (PostgreSQL, Auth, RLS).
 
-- **Студент:** Александр
-- **Тема:** Каталог игр
+## Ссылки проекта
+- **Приложение (Frontend):** https://lab-pract.vercel.app
+- **API (Backend):** https://lab-pract-th6p.onrender.com
+- **Проверка доступности API:** https://lab-pract-th6p.onrender.com/api/health
+- **Репозиторий:** https://github.com/DesaiderAhs/lab-pract
 
-## Описание
-Приложение для учета личной библиотеки игр. Пользователь добавляет игры, выбирает платформу (PC, консоли), отмечает статус прохождения («в планах», «играю», «пройдено») и ставит личную оценку.
-
-## Стек технологий
-- React
-- TypeScript
-- Vite
-
-## Требования
-- Node.js (версия указана в файле .node-version)
-- npm
-
-## Запуск проекта
-Из корня скачанного репозитория:
-cd frontend
-npm ci
-npm run dev
-
-## Проверка сборки
-cd frontend
-npm run build
-npm run preview
-
-## Текущее состояние
-Реализован начальный каркас приложения (Лабораторная работа 1). Отображается стартовый экран с названием и заглушкой списка. Компоненты, роутинг и формы будут добавлены в следующих работах.
+## Локальный запуск
+1. Заполните `frontend/.env.local` по шаблону `frontend/.env.example` и `backend/.env` по шаблону `backend/.env.example`.
+2. Backend: `cd backend && npm install && npm run dev` (порт 3001).
+3. Frontend: `cd frontend && npm install && npm run dev` (порт 5173).
