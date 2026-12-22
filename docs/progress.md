@@ -70,3 +70,9 @@
 - Доступ к данным на сервере выполняется через Bearer-токен пользователя Supabase Auth с сохранением политик RLS (без `service_role`).
 - Настроена обработка некорректных запросов: 401 (нет/битый токен), 400 (неверный query-параметр `status`), 404 (неизвестный маршрут), 500 (ошибки сервера).
 - В React добавлены сервис `services/summary.ts`, хук `useSummary` и панель `GamesSummary` на главной странице с индикатором доступности API, автообновлением при изменении данных и обработкой ошибок.
+
+## Лабораторная работа 9: Интеграция React → Node API → Supabase
+- В `backend/src/middleware/auth.ts` вынесен общий middleware `requireAuth`, который извлекает Bearer-токен, проверяет пользователя через `supabase.auth.getUser(token)` и передаёт в маршруты клиент Supabase с контекстом RLS.
+- В `backend/src/services/games.ts` и `backend/src/index.ts` реализован второй предметный маршрут `POST /api/games` с серверной валидацией полей, проверкой платформы в справочнике и возвратом `201 Created` (или `400` / `401`).
+- В `frontend/src/services/games.ts` и `frontend/src/App.tsx` создание новой игры переведено на `POST /api/games` с передачей `access_token` из текущей сессии Supabase.
+- Подтверждена полная связка React → Node → Supabase для двух предметных маршрутов (`GET /api/summary` и `POST /api/games`) и отклонение неавторизованных запросов со статусом `401`.

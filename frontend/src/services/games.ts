@@ -1,6 +1,8 @@
 import { supabase } from '../lib/supabase'
 import type { Game, GameDraft, GameStatus } from '../types/game'
 
+const apiBaseUrl = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/$/, '')
+
 type GameRow = {
   id: string
   owner_id: string
@@ -31,6 +33,21 @@ function isGameRow(value: unknown): value is GameRow {
   )
 }
 
+function isGame(value: unknown): value is Game {
+  if (typeof value !== 'object' || value === null) return false
+  const item = value as Record<string, unknown>
+
+  return (
+    typeof item.id === 'string' &&
+    typeof item.platform === 'string' &&
+    typeof item.title === 'string' &&
+    typeof item.description === 'string' &&
+    typeof item.genre === 'string' &&
+    isGameStatus(item.status) &&
+    typeof item.rating === 'number'
+  )
+}
+
 function mapRowToGame(row: GameRow): Game {
   return {
     id: row.id,
@@ -41,6 +58,23 @@ function mapRowToGame(row: GameRow): Game {
     status: row.status,
     rating: row.rating,
   }
+}
+
+async function readApiError(response: Response, fallback: string): Promise<string> {
+  try {
+    const body: unknown = await response.json()
+    if (
+      typeof body === 'object' &&
+      body !== null &&
+      'error' in body &&
+      typeof (body as Record<string, unknown>).error === 'string'
+    ) {
+      return (body as Record<string, unknown>).error as string
+    }
+  } catch {
+    // Ответ не в формате JSON
+  }
+  return `${fallback} (HTTP ${response.status})`
 }
 
 export async function getGames(signal?: AbortSignal): Promise<Game[]> {
@@ -70,30 +104,38 @@ export async function getGames(signal?: AbortSignal): Promise<Game[]> {
   return data.map(mapRowToGame)
 }
 
-export async function createGameInDb(draft: GameDraft, userId: string): Promise<Game> {
-  const { data, error } = await supabase
-    .from('games')
-    .insert({
-      owner_id: userId,
-      platform_id: draft.platform,
-      title: draft.title,
-      description: draft.description,
-      genre: draft.genre,
-      status: draft.status,
-      rating: draft.rating,
+export async function createGameViaApi(draft: GameDraft): Promise<Game> {
+  const { data: sessionData } = await supabase.auth.getSession()
+  const token = sessionData.session?.access_token
+
+  if (!token) {
+    throw new Error('Сессия не найдена. Выполните вход заново.')
+  }
+
+  let response: Response
+  try {
+    response = await fetch(`${apiBaseUrl}/api/games`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(draft),
     })
-    .select('id, owner_id, platform_id, title, description, genre, status, rating')
-    .single()
-
-  if (error) {
-    throw new Error(`Ошибка при создании игры: ${error.message}`)
+  } catch {
+    throw new Error('Сервер API недоступен. Убедитесь, что backend запущен.')
   }
 
-  if (!isGameRow(data)) {
-    throw new Error('Сервер вернул некорректную запись.')
+  if (!response.ok) {
+    throw new Error(await readApiError(response, 'Не удалось создать игру'))
   }
 
-  return mapRowToGame(data)
+  const data: unknown = await response.json()
+  if (!isGame(data)) {
+    throw new Error('Сервер вернул некорректный формат игры.')
+  }
+
+  return data
 }
 
 export async function updateGameInDb(id: string, draft: GameDraft): Promise<Game> {

@@ -9,7 +9,7 @@ import { GamesPage } from './pages/GamesPage'
 import { NewGamePage } from './pages/NewGamePage'
 import { NotFoundPage } from './pages/NotFoundPage'
 import {
-  createGameInDb,
+  createGameViaApi,
   deleteGameInDb,
   getGames,
   updateGameInDb,
@@ -65,7 +65,7 @@ export default function App() {
 
   async function createGame(draft: GameDraft): Promise<string> {
     if (!userId) throw new Error('Необходимо войти в аккаунт.')
-    const created = await createGameInDb(draft, userId)
+    const created = await createGameViaApi(draft)
     setGames((current) => [...current, created])
     return created.id
   }
